@@ -1,6 +1,6 @@
 # DS-1
 
-A tight, aggressive hard-clipping distortion: a treble-boosted transistor stage drives a high-gain op-amp stage into a pair of clipping diodes, followed by the classic scooped, crossover-style tone control. Modeled on the BOSS DS-1. Good for punk, hard rock and metal rhythm tones, or as a front end for a high-gain amp model.
+A tight, aggressive hard-clipping distortion: a treble-boosted transistor stage drives a high-gain op-amp stage into a pair of clipping diodes, followed by the classic scooped, crossover-style tone control. Modeled on the BOSS DS-1. Good for punk, hard rock and metal rhythm tones.
 
 ## Knobs
 
