@@ -1,8 +1,6 @@
 # PackRat
 
-Six versions of the classic op-amp distortion in one block: from the original big-box RAT's gritty crunch to the
-touchy LED Turbo, the grungy BRAT, the fat germanium Dirty and the diode-free LA. Pick a mode and get that pedal's
-clipping, its Filter and its character, with a Distortion that runs from edge-of-breakup to a thick, saturated roar.
+Six versions of the classic op-amp distortion in one block. Pick a mode and get that pedal's clipping, its Filter and its character, with a Distortion that runs from edge-of-breakup to a thick, saturated roar.
 
 | Knob | What it does |
 |---|---|
