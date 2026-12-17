@@ -26,26 +26,24 @@ All filters are zero-delay-feedback one-poles, so the effect is cheap (a handful
 ## Files
 
 ```
-effects/lib.ts9/effect.h     the effect: ts9::Core (portable DSP) + the OS_EFFECT glue
+effects/lib.ts9/effect.h     the effect: one os::Effect struct, Ts9, plus OS_EFFECT(Ts9)
 effects/lib.ts9/README.md    this file
 ```
 
-`ts9::Core` has no dependency on the firmware SDK. The `OS_EFFECT` block at the bottom of `effect.h` is the only SDK-specific part.
+`effect.h` uses only the SDK's own structure (`os::Effect`, `os::Info`, `os::Knob`, `init`, `knobs_changed`, `sample`) and plain float maths. It has no `double`, no libm and no heap, as the SDK requires; the small filters and the `tanh` and `tan` approximations are written inline.
 
 ## Building
 
-Follow "Adding an Effect" in the repository README. In short:
+Follow "Adding an Effect" in the repository README:
 
 ```
-python3 ../open-stomp-firmware/tools/osfx.py new "TS9" --kind drive --author <you> -o /tmp/template.h
-# copy the generated OS_EFFECT block's declarations into the bottom of effect.h
 python3 tools/test_signal.py di.wav
 python3 ../open-stomp-firmware/tools/osfx.py run effects/lib.ts9/effect.h di.wav out.wav drive=0.5 tone=0.5 level=0.5
 python3 ../open-stomp-firmware/tools/osfx.py bench effects/lib.ts9/effect.h
 python3 tools/build_index.py --firmware ../open-stomp-firmware --only lib.ts9
 ```
 
-Remember to raise `.version()` whenever a published `effect.h` changes.
+Raise `.version()` in the `os::Info` whenever a published `effect.h` changes, and keep the id: presets find the effect by it.
 
 ## Notes
 
