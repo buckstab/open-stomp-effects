@@ -57,7 +57,7 @@ struct OnePole {
 
 struct Ts9 : os::Effect<Ts9> {
     static constexpr os::Info info =
-        os::Info{"TS9", os::Kind::Drive}.id("lib.ts9").author("buckstab");
+        os::Info{"TS9", os::Kind::Drive}.id("lib.ts9").author("Open Stomp");
 
     os::Knob drive{"Drive", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
