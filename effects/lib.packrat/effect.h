@@ -91,7 +91,7 @@ struct PackRat : os::Effect<PackRat> {
         leg2.set(os::rc_hz(560.0f, 4.7e-6f), fs());            /* 60 Hz */
         slew.set(0.3f, 4.0f * fs());
         silicon.set(1000.0f, os::diode::Si, 4.0f);             /* (the op-amp never swings past 4 V) */
-        led.set(1000.0f, os::diode::Led, 4.0f);
+        led.set(1000.0f, os::diode::LedRed, 4.0f);
         germanium.set(1000.0f, os::diode::Ge, 4.0f);
     }
     void reset()                                               /* (switched on again: all but the diode tables) */
