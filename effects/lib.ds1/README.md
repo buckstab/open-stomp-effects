@@ -24,26 +24,6 @@ Signal path: input DC blocker, then a transistor boost stage, then a non-inverti
 
 All filters are zero-delay-feedback one-poles, so the effect is cheap (a handful of multiplies and a few divides per sample), stable at any knob setting, and has no memory beyond its filter states.
 
-## Files
-
-```
-effects/lib.ds1/effect.h     the effect: one os::Effect struct, Ds1, plus OS_EFFECT(Ds1)
-effects/lib.ds1/README.md    this file
-```
-
-`effect.h` uses only the SDK's own structure (`os::Effect`, `os::Info`, `os::Knob`, `init`, `knobs_changed`, `sample`) and plain float maths. It has no `double`, no libm and no heap, as the SDK requires; the small filters and the `tanh`, `tan` and clipper functions are written inline.
-
-## Building
-
-Follow "Adding an Effect" in the repository README:
-
-```
-python3 tools/test_signal.py di.wav
-python3 ../open-stomp-firmware/tools/osfx.py run effects/lib.ds1/effect.h di.wav out.wav dist=0.5 tone=0.5 level=0.5
-python3 ../open-stomp-firmware/tools/osfx.py bench effects/lib.ds1/effect.h
-python3 tools/build_index.py --firmware ../open-stomp-firmware --only lib.ds1
-```
-
 The knob names on the `run` line follow the TS9 example (`drive`, `tone`, `level`); if the tool matches knobs by their member names, the Distortion knob is `dist`.
 
 Raise `.version()` in the `os::Info` whenever a published `effect.h` changes, and keep the id: presets find the effect by it.
