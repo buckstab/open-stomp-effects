@@ -1,6 +1,6 @@
 # TS9
 
-A smooth, mid-focused overdrive: lows stay clean and tight while the upper mids push into soft diode clipping, then a 723 Hz low-pass and an active tone stage shape the famous mid hump. Modeled on the Ibanez TS9 Tube Screamer. Good as a boost into an amp model or on its own for blues and classic rock.
+A smooth, mid-focused overdrive: lows stay clean and tight while the upper mids push into soft diode clipping, then a 723 Hz low-pass and an active tone stage shape the famous mid hump. Good as a boost into an amp model or on its own for blues and classic rock.
 
 ## Knobs
 
