@@ -1,19 +1,26 @@
 /* Klone: a transparent overdrive after the most famous boutique pedal of the 1990s: an op-amp drive into germanium
- * diodes, summed with a clean copy of the guitar. Volts throughout (1.0 = 1 V).
+ * diodes, summed with a clean copy of the guitar. Volts throughout (1.0 = 1 V). Values follow the published
+ * ElectroSmash analysis of the Klon Centaur unless marked "estimate".
  *
- *   clean path   the guitar, untouched, through one gang of the dual Gain pot: full level at the bottom of Gain,
- *                about 0.4 at the top. It keeps the lows and the pick attack whatever the gain.
- *   drive path   a high-pass at 500 Hz that keeps a quarter of the lows, then the other gang: an op-amp gain stage,
- *                0 to 36 dB, whose feedback cap closes the top (9 kHz at the bottom of Gain, 4 kHz at the top). The
- *                op-amps run on 18 V from a charge pump, so they swing +-8.5 V: they hardly ever clip themselves.
- *   clipping     germanium diodes to ground behind 1.5 k (solved exactly: os::DiodeClipper): soft, at about 0.3 V
- *   summing      clean + 2 x clipped: at low Gain mostly the clean guitar with a hairy, mid-forward edge; at high
- *                Gain the clipped part leads, with the clean underneath
- *   Treble       the active treble control: a high shelf at 1.2 kHz, -9 to +9 dB, then a fixed 11 kHz low-pass
- *   Output       compensated so that noon matches bypass at any Gain (LOUDNESS, measured on the test recording),
- *                -15 to +15 dB around that; up from there it is the big clean boost the original is loved for
+ *   clean paths  the two feed-forward networks, which bypass the drive. Network 1 is a fixed low-pass at 106 Hz that
+ *                adds low end; network 2 is the second gang of the dual Gain pot: full level at the bottom of Gain,
+ *                about 0.4 at the top, so the clean guitar keeps the pick attack whatever the gain
+ *   drive path   a high-pass at 500 Hz that keeps a quarter of the lows, then the first gang: an op-amp gain stage,
+ *                0 to 40 dB (the peak around 1 kHz), whose feedback cap closes the top (9 kHz at the bottom of Gain,
+ *                4 kHz at the top). It runs on the plain 9 V supply, so it swings only about +-3.5 V (estimate) and
+ *                at high Gain it hits its own rails before the diodes do
+ *   clipping     germanium diodes (1N34A, 0.35 V) to ground behind 1.5 k (solved exactly: os::DiodeClipper): hard
+ *                clipping with a soft knee, at about 0.3 V
+ *   summing      the three paths added: clean + 0.3 x network 1 + 2 x clipped (the weights are an estimate). The
+ *                summing op-amp runs on 18 V / -9 V, so it never clips, and its feedback cap is a low-pass at 495 Hz
+ *                that leans the whole sum into the mid hump
+ *   Treble       the active treble control: a high shelf from 408 Hz. The ends of the pot give -8 and +18.2 dB
+ *                (the circuit's own gains); the positions between follow the pot's divider, with the pot taken
+ *                as linear (estimate), so noon is +3 dB and flat is at about a third
+ *   Output       compensated so that noon matches bypass at any Gain (LOUDNESS), -15 to +15 dB around that; up from
+ *                there it is the big clean boost the original is loved for
  *
- * The drive path's op-amp limit and diodes run at 4x; the clean path is delayed to line up with them. */
+ * The drive path's op-amp limit and diodes run at 4x; the clean paths are delayed to line up with them. */
 #pragma once
 #include "os/osfx.h"
 
@@ -23,8 +30,16 @@ struct Klone : os::Effect<Klone> {
     os::Knob treble{"Treble", 0.0f, 1.0f, 0.5f};
     os::Knob output{"Output", 0.0f, 1.0f, 0.5f};
 
-    /* dB to add at Gain 0, 1/4, 1/2, 3/4, 1 for Output at noon to match bypass */
-    static constexpr float LOUDNESS[5] = {-7.05f, -10.84f, -13.85f, -15.90f, -17.34f};
+    /* dB to add at Gain 0, 1/4, 1/2, 3/4, 1 for Output at noon (Treble at noon) to match bypass.
+     * PROVISIONAL: worked out on a synthetic plucked-string signal (broadband RMS, about 80 mV rms) against stand-in
+     * versions of the os:: blocks, after the circuit changes above. Re-measure them on the test recording. */
+    static constexpr float LOUDNESS[5] = {-4.79f, -9.22f, -13.72f, -16.94f, -18.95f};
+
+    /* dB of the Treble shelf at Treble 0, 1/4, 1/2, 3/4, 1: (10k x + 4.7k) / (1.8k + 10k (1 - x)) from the circuit */
+    static constexpr float TREBLE_DB[5] = {-8.00f, -2.22f, 3.09f, 9.06f, 18.24f};
+
+    static constexpr float RAIL = 3.5f;                        /* the gain stage's swing in volts (estimate) */
+    static constexpr float LOWS = 0.3f;                        /* network 1's weight in the sum (estimate) */
 
     /* 4x oversampling around the clipping: two polyphase IIR half-band stages, each two chains of first-order
      * all-passes (Valenzuela and Constantinides' design, the formulas as in Laurent de Soras' HIIR; coefficients
@@ -75,7 +90,7 @@ struct Klone : os::Effect<Klone> {
         }
     };
 
-    os::LowPass1 thin, opamp, top;
+    os::LowPass1 thin, low, opamp, top;
     Up4 up;
     Align align;
     os::DiodeClipper diodes;
@@ -86,20 +101,21 @@ struct Klone : os::Effect<Klone> {
     void init(os::Host &)
     {
         thin.set(500.0f, fs());
-        top.set(11000.0f, fs());
+        low.set(106.0f, fs());                                 /* feed-forward network 1 */
+        top.set(495.0f, fs());                                 /* the summing op-amp's feedback cap */
         diodes.set(1.5e3f, os::diode::Ge, 9.0f);
     }
     void reset()                                               /* (switched on again: all but the diode table) */
     {
-        thin.reset(); opamp.reset(); top.reset(); up.reset(); align.reset(); dc.reset(); shelf.reset();
+        thin.reset(); low.reset(); opamp.reset(); top.reset(); up.reset(); align.reset(); dc.reset(); shelf.reset();
         drive.reset(); clean.reset(); out.reset();
     }
     void knobs_changed()
     {
-        drive.to(os::db_to_gain(36.0f * gain));
+        drive.to(os::db_to_gain(40.0f * gain));
         clean.to(os::lin(gain, 1.0f, 0.4f));
         opamp.set(os::exp_map(gain, 9000.0f, 4000.0f), fs());
-        shelf.high_shelf(1200.0f, os::lin(treble, -9.0f, 9.0f), fs());
+        shelf.high_shelf(408.0f, os::table(TREBLE_DB, treble), fs());
         out.to(os::db_to_gain(os::lin(output, -15.0f, 15.0f) + os::table(LOUDNESS, gain)));
     }
     void block() { drive.glide(glide_k()); clean.glide(glide_k()); out.glide(glide_k()); }
@@ -111,11 +127,12 @@ struct Klone : os::Effect<Klone> {
             w[i] = opamp.tick(v * drive.at(frac(i)));
         }
         const os::DiodeClipper &d = diodes;
-        up.run(w, n, [&d](float v) { return d.tick(8.5f * os::knee_clip(v * (1.0f / 8.5f), 0.9f)); });
+        up.run(w, n, [&d](float v) { return d.tick(RAIL * os::knee_clip(v * (1.0f / RAIL), 0.9f)); });
         for (int i = 0; i < n; i++) {
             float f = frac(i);
-            float sum = align.tick(x[i]) * clean.at(f) + 2.0f * dc.tick(w[i]);
-            y[i] = top.tick(shelf.tick(sum)) * out.at(f);
+            float c = align.tick(x[i]);
+            float sum = c * clean.at(f) + LOWS * low.tick(c) + 2.0f * dc.tick(w[i]);
+            y[i] = shelf.tick(top.tick(sum)) * out.at(f);
         }
     }
 };
