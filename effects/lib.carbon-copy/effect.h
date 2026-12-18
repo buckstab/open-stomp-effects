@@ -16,10 +16,10 @@
  * itself, about +-10 cents of pitch. It fades in and out over 50 ms when the switch is flipped. (The pedal's two
  * internal trim pots set its rate and width; here they are fixed.)
  *
- * Mix: the dry signal falls to half as Mix goes up, and the repeats come up to full (the pedal can be run all wet,
- * but never loses the dry signal entirely).
+ * Mix: how loud the repeats are, from none to full. Like the Duck Delay, this returns only the repeats: the dry
+ * signal passes by itself at full level, so the pedal's dry/wet blend is not modeled.
  *
- * Mono, as the pedal is. The rate, the width, the roll-off, the 105 % and the Mix law are this model's choices. */
+ * Mono, as the pedal is. The rate, the width, the roll-off and the 105 % are this model's choices. */
 #pragma once
 #include "os/osfx.h"
 
@@ -75,7 +75,7 @@ struct CarbonCopy : os::Effect<CarbonCopy> {
         float wet = hicut2.tick(hicut1.tick(line.tapf(d * (1.0f + mod_amt * MOD_FRACTION * tri))));
         float loop = locut.hp(wet);
         line.in(in + SOFT * os::sat(fb * loop * (1.0f / SOFT)));
-        return in * (1.0f - 0.5f * m) + wet * m;
+        return wet * m;                                          /* the repeats only: the dry signal passes by itself */
     }
 };
 OS_EFFECT(CarbonCopy)

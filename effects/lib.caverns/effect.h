@@ -1,4 +1,4 @@
-/* Caverns: a tape-style delay into a three-mode reverb, after the Keeley Caverns Delay Reverb V2. Keeley publishes no
+/* Caverns Chain: a standalone delay-into-reverb routing effect, after the Keeley Caverns Delay Reverb V2. Keeley publishes no
  * schematic or algorithm, so this is built from what the pedal is documented to do, not from its code. Full scale is
  * 1.0. It returns only what it adds (the repeats and the reverb); the dry signal passes by itself, as in the Duck
  * Delay and the Slo. Set either Blend to zero and the other runs alone, as with the pedal's two footswitches.
@@ -150,6 +150,8 @@ struct Caverns : os::Effect<Caverns> {
         up_line.clear();
         for (int j = 0; j < 4; j++) z[j] = 0.0f;
         tape1.reset(); tape2.reset(); tape_lo.reset(); shimmer_lp.reset(); out_l.reset(); out_r.reset(); low_cut.reset();
+        d = -1.0f;
+        wow_ph = flutter_ph = trem_ph = ph = 0.0f;
     }
     void knobs_changed()
     {
@@ -195,7 +197,7 @@ struct Caverns : os::Effect<Caverns> {
         float repeat = tape2.tick(tape1.tick(dline.tapf(d * (1.0f + mod))));
         dline.in(SOFT * os::sat((in + fb * tape_lo.hp(repeat)) * (1.0f / SOFT)));
         float echo = repeat * db;
-        /* the reverb hears the dry signal and the repeats */
+        /* Parallel dry and delay-wet feed into reverb, after the delay block. */
         float x = low_cut.tick(in + echo);
         float rl, rr;
         if (rmode == 1) {                                               /* Shimmer: its own tail, up an octave */

@@ -3,7 +3,7 @@
  * the pedal is documented to do and from how tape echoes behave. Full scale is 1.0.
  *
  * The dry signal is left alone: the pedal's dry path is analog and untouched, and everything below is only in the
- * repeats.
+ * repeats. Like the Duck Delay, this returns only the repeats: the dry signal passes by itself, at full level.
  *
  * The delay: one line, 40 to 750 ms, its repeats fed back through the tape's roll-off: two one-pole low-passes, and a
  * low cut (40 Hz) that keeps DC out of the loop. Turning Delay bends the pitch of what is in the line, as on a tape
@@ -87,7 +87,7 @@ struct Echoplex : os::Effect<Echoplex> {
         float wet = hicut2.tick(hicut1.tick(line.tapf(d * (1.0f + mod))));
         float loop = locut.hp(wet);
         line.in(sat_v * os::sat((in + fb * loop) * (1.0f / sat_v)));
-        return in + wet * vol;
+        return wet * vol;                                        /* the repeats only: the dry signal passes by itself */
     }
 };
 OS_EFFECT(Echoplex)

@@ -17,7 +17,7 @@ static constexpr float ratio[9] = {
 struct DropTune : os::Effect<DropTune> {
     // Drive is a known kind in the supplied SDK example.
     static constexpr os::Info info =
-        os::Info{"Drop Tune", os::Kind::Drive}.id("lib.drop_tune").author("Open Stomp");
+        os::Info{"Drop Tune", os::Kind::Drive}.id("lib.drop-tune").author("Open Stomp");
     os::Knob amount{"Drop", 0.0f, 1.0f, 0.0f, os::Unit::Percent};
     os::Knob engage{"Engage", 0.0f, 1.0f, 1.0f, os::Unit::Percent};
 
