@@ -1,30 +1,18 @@
-# Caverns Delay (standalone)
+# Caverns Delay
 
-A wet-only, tape-style **Magnetic Echo** delay inspired by the Keeley Caverns Delay Reverb V2. Extracted from the supplied combined `effect.h` into `caverns_delay.h` without its reverb engine.
+A warm tape-style delay: every repeat a little darker than the last, with an optional wow and flutter wobble. From a
+short slapback to long, washy repeats that run away into self-oscillation. Put Caverns Reverb after it to have the
+repeats echo into the room.
 
-## Controls
+| Knob | What it does |
+|---|---|
+| Time | 30 to 650 ms: the time between repeats. Turning it while repeats ring bends their pitch. |
+| Repeats | 0 to 105 %: how much of each repeat comes back; at the top the tape runs away into self-oscillation. |
+| Blend | How loud the repeats are; the dry signal always passes. |
+| Rate | 0.1 to 6 Hz: the wow's speed. |
+| Mod | The 3-way switch: Off, Light or Deep wow and flutter on the repeats. |
 
-| Control | Range / function | Default |
-| --- | --- | --- |
-| Time | 30–650 ms between repeats; a 250 ms time glide bends repeat pitch while adjusted | 300 ms |
-| Repeats | 0–100% knob mapped to 0–105% feedback; maximum can self-oscillate | 35% |
-| Delay Blend | Wet repeat level, 0–100% | 40% |
-| Delay Mod | Off, Light (±0.3% wow), Deep (±1% wow); Light/Deep also add flutter at one-fifth of wow depth | Light |
-| Delay Rate | Wow speed, 0.1–6 Hz | 0.8 Hz |
-
-## Signal path
-
-1. A variable mono delay line, allocated for about 700 ms, reads with modulation and interpolated delay time.
-2. Two one-pole 4.5 kHz low-pass filters darken the repeats. The feedback loop includes a 40 Hz low cut and soft saturation at full-scale 1.0.
-3. A 6.5 Hz flutter oscillator accompanies wow. The selected wow depth controls both.
-4. The output is **wet only**: `repeat * Delay Blend`; your host adds the dry path. Stereo input is summed to mono and the identical wet delay is sent to left and right.
-
-## Install / integration
-
-- This is an Open Stomp-style C++ effect header using `os/osfx.h` and `OS_EFFECT(CavernsDelay)`.
-- Use `caverns_delay.h` as the active effect source, or rename it to `effect.h` if your host project expects that exact filename. Do not include both standalone effects in a single Open Stomp registration unit.
-- Reverb has been removed completely. To recreate the original combined sound, route the delay's wet repeats together with dry audio into the standalone reverb, using the host's routing/mixer.
-
-## Model notes
-
-This is a behavioral approximation based on the supplied code, **not** Keeley's proprietary algorithm or circuit. Feedback shaping, saturation, modulation depths and time glide are retained from that model. The pedal's Trails/true-bypass and dual-pedal switching behaviors are not modeled. DSP cost and hardware level matching have not been measured. `reset()` now clears the delay buffer and modulation phases.
+Delay block, stereo: fed the mix of both sides, the repeats go to both sides alike; with the output on Mono it plays them
+as they are. Modeled on the delay side of the Keeley Caverns Delay Reverb V2's documented controls (its "Magnetic Echo"
+tape-delay emulation); Keeley does not publish its circuit or algorithm, so the roll-off, the modulation depths and the
+105 % are this model's own. The Trails/true bypass switch is not modeled. Cost: not yet measured.

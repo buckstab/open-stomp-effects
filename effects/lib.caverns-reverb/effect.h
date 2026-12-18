@@ -1,12 +1,34 @@
-/* Keeley Caverns V2-inspired three-mode reverb, standalone Open Stomp effect.
- * Adapted from the supplied Caverns effect.h. Wet-only output; host supplies dry.
- * Receives its own input ONLY: no internal delay or delay-to-reverb feed.
- * This is a behavioral approximation, not Keeley's original firmware or circuit.
- */
+/* Caverns Reverb: a three-mode reverb, the reverb side of the Keeley Caverns Delay Reverb V2 (Mode, Decay, Warmth,
+ * Blend and Rate). Keeley publishes no schematic or algorithm, so this is built from what the pedal is documented to
+ * do, not from its code. Its core is the SDK's usual one, as in the Slo: four all-pass diffusers, then a 4-line
+ * feedback delay network (Hadamard mixing) whose lines are 28 .. 53 ms long, each with a low-pass in the loop. Like
+ * the Slo, it returns only the reverb: the dry signal passes by itself.
+ *
+ * The mode switch:
+ *   Spring    the classic blackface spring: more strongly ringing diffusers (all-pass 0.75, not 0.65), half the decay,
+ *             and the pedal's Fender-style tremolo over the reverb: its Rate is the tremolo's speed, 0.1 .. 6 Hz,
+ *             down to 60 % of the level
+ *   Shimmer   the reverb's own tail goes up an octave and back into it (a two-head shifter, 43 ms window, low-passed
+ *             at 3 kHz, at 40 % of its level), so the tail climbs. Its Rate is not described; here it is the speed of
+ *             the lines' slight wobble
+ *   Modulated the lines wobble hard, +-24 samples each way, a quarter turn apart: a choral, swimming reverb. Its Rate is the
+ *             wobble's speed
+ *
+ *   Decay     the decay time (-60 dB), 0.5 .. 12 s (Spring: halved)
+ *   Warmth    the low-passes' corner, in the loop and on the output, from 8 kHz down to 1 kHz: more is warmer (darker)
+ *   Blend     the reverb's level
+ *   Rate      0.1 .. 6 Hz; its job depends on the mode, as above
+ *
+ * Spring is an approximation: a real spring's dispersion is not modeled. The ranges, the roll-offs, the modulation
+ * depths, the shimmer's level and the meaning of Rate in Shimmer are this model's choices. Not modeled: the pedal's
+ * Trails/true bypass switch. The Caverns' delay is a separate effect (Caverns Delay); on the pedal the reverb follows
+ * it, so put this one after it. Memory: the network and diffusers in one ring of 16,384 samples; the shimmer's
+ * line. Stereo: fed the mix of both sides; the right side is another orthogonal mix of the four lines (a mono
+ * block: the left alone). */
 #pragma once
 #include "os/osfx.h"
 
-namespace caverns {
+namespace cavernsrev {
 
 /* One ring of N samples for many lines, addressed from a pointer that steps back a sample each sample: what was
  * written at offset o is read at offset o + d, d samples later. Each line owns a stretch of offsets, laid out at
@@ -42,25 +64,24 @@ template <int K> constexpr Layout<K> lay(const int (&len)[K], int extra)   /* st
     return l;
 }
 
-} // namespace caverns
+} // namespace cavernsrev
 
 struct CavernsReverb : os::Effect<CavernsReverb> {
-    static constexpr os::Info info = os::Info{"Caverns Reverb", os::Kind::Reverb}
-        .id("lib.caverns-reverb").author("Open Stomp").ring_out().stereo();
-    static constexpr const char *RMODES[3] = {"Spring", "Shimmer", "Modulated"};
+    static constexpr os::Info info = os::Info{"Caverns Reverb", os::Kind::Reverb}.id("lib.caverns-reverb")
+                                         .author("Open Stomp").ring_out().stereo();
+    static constexpr const char *MODES[3] = {"Spring", "Shimmer", "Modulated"};
 
+    os::Knob mode{"Mode", MODES, 3, 0};
     os::Knob decay{"Decay", 0.0f, 1.0f, 0.5f};
     os::Knob warmth{"Warmth", 0.0f, 1.0f, 0.4f};
-    os::Knob reverb_blend{"Reverb Blend", 0.0f, 1.0f, 0.4f, os::Unit::Percent};
-    os::Knob reverb_rate{"Reverb Rate", 0.1f, 6.0f, 1.0f, os::Unit::Hz, os::Taper::Log};
-    os::Knob reverb_mode{"Reverb Mode", RMODES, 3, 0};
+    os::Knob blend{"Blend", 0.0f, 1.0f, 0.4f, os::Unit::Percent};
+    os::Knob rate{"Rate", 0.1f, 6.0f, 1.0f, os::Unit::Hz, os::Taper::Log};
 
-    /* the reverb */
     static constexpr int LINES[4] = {1327, 1699, 2113, 2539}, DIFF[4] = {113, 211, 337, 479};
     static constexpr int MOD = 24, SMALL = 6, ROOM = 2 * MOD + 4;        /* the deepest wobble, each way; the gentle one; the lines' room */
     static constexpr int SIZES[8] = {LINES[0] + ROOM, LINES[1] + ROOM, LINES[2] + ROOM, LINES[3] + ROOM, DIFF[0], DIFF[1],
                                      DIFF[2], DIFF[3]};
-    static constexpr caverns::Layout<8> L = caverns::lay(SIZES, 0);
+    static constexpr cavernsrev::Layout<8> L = cavernsrev::lay(SIZES, 0);
     static_assert(L.o[7] + DIFF[3] + 2 <= 16384, "the ring holds every line");
     static constexpr float DECAY_MIN = 0.5f, DECAY_MAX = 12.0f;          /* seconds */
     static constexpr float WARM_HZ = 8000.0f, WARM_OCT = 3.0f;           /* 8 kHz .. 1 kHz */
@@ -68,18 +89,19 @@ struct CavernsReverb : os::Effect<CavernsReverb> {
     static constexpr float TREM_DEPTH = 0.4f;                            /* Spring: the tremolo takes the level down to 60 % */
     static constexpr float WOBBLE_SPRING_HZ = 0.4f;
 
-    caverns::Tank<16384> t;
+    cavernsrev::Tank<16384> t;
     os::Ring up_line;
     os::Shifter up;
     os::LowPass1 shimmer_lp, out_l, out_r;
     os::HighPass1 low_cut;
-    float g[4] = {}, z[4] = {}, m0[4] = {}, m1[4] = {};
-    float ph = 0.0f, trem_ph = 0.0f, trem_inc = 0.0f;
+    float g[4] = {}, z[4] = {}, m0[4] = {}, m1[4] = {};                  /* line gains, damping; wobble at block ends */
+    float ph = 0.0f, trem_ph = 0.0f, trem_inc = 0.0f;                    /* the lines' wobble, and the spring's tremolo */
     float damp = 0.5f, ap_g = 0.65f, wobble_depth = (float)SMALL;
     int rmode = 0;
     os::Smooth t60;
-    static float tri(float p) { return p < 0.5f ? 4.0f * p - 1.0f : 3.0f - 4.0f * p; }
-    static float smooth(float v) { return v * (1.5f - 0.5f * v * v); }
+
+    static float tri(float p) { return p < 0.5f ? 4.0f * p - 1.0f : 3.0f - 4.0f * p; }      /* -1 to 1 */
+    static float smooth(float v) { return v * (1.5f - 0.5f * v * v); }                       /* a triangle made round */
 
     void init(os::Host &h)
     {
@@ -93,13 +115,15 @@ struct CavernsReverb : os::Effect<CavernsReverb> {
     {
         t.clear();
         up_line.clear();
-        for (int j = 0; j < 4; j++) { z[j] = 0.0f; m0[j] = m1[j] = 0.0f; }
-        shimmer_lp.reset(); out_l.reset(); out_r.reset(); low_cut.reset();
-        ph = trem_ph = 0.0f;
+        for (int j = 0; j < 4; j++) z[j] = 0.0f;
+        shimmer_lp.reset();
+        out_l.reset();
+        out_r.reset();
+        low_cut.reset();
     }
     void knobs_changed()
     {
-        rmode = reverb_mode.index();
+        rmode = mode.index();
         os::LowPass1 lp;
         lp.set(WARM_HZ * os::exp2(-WARM_OCT * warmth), fs());
         damp = lp.a;
@@ -109,7 +133,7 @@ struct CavernsReverb : os::Effect<CavernsReverb> {
     }
     void block()
     {
-        float rr = reverb_rate;
+        float rr = rate;
         trem_inc = rr / fs();
         t60.to(os::exp_map(decay, DECAY_MIN, DECAY_MAX) * (rmode == 0 ? 0.5f : 1.0f));
         t60.glide(glide_k());
@@ -123,13 +147,11 @@ struct CavernsReverb : os::Effect<CavernsReverb> {
         ph += (rmode == 0 ? WOBBLE_SPRING_HZ : rr) * (float)n() / fs();
         if (ph >= 1.0f) ph -= 1.0f;
     }
-    /* Stereo wet-only output: the reverb now hears just this effect's input. */
-    void process(float in, float &l, float &r)
+    void process(float in, float &l, float &r)                          /* one sample in; the reverb's two outputs */
     {
-        float rb = ramp(reverb_blend);
-        float x = low_cut.tick(in);
-        float rl, rr;
-        if (rmode == 1) {
+        float bl = ramp(blend);
+        float x = low_cut.tick(in), rl, rr;
+        if (rmode == 1) {                                               /* Shimmer: its own tail, up an octave */
             x += SHIMMER * up.tick(up_line);
             reverb(x, rl, rr);
             up_line.push(shimmer_lp.tick(0.5f * (rl + rr)));
@@ -138,15 +160,15 @@ struct CavernsReverb : os::Effect<CavernsReverb> {
         }
         rl = out_l.tick(rl);
         rr = out_r.tick(rr);
-        if (rmode == 0) {
+        if (rmode == 0) {                                               /* Spring: the Fender tremolo */
             trem_ph += trem_inc;
             if (trem_ph >= 1.0f) trem_ph -= 1.0f;
             float tg = 1.0f - TREM_DEPTH * (0.5f + 0.5f * smooth(tri(trem_ph)));
             rl *= tg;
             rr *= tg;
         }
-        l = rl * rb;
-        r = rr * rb;
+        l = rl * bl;
+        r = rr * bl;
     }
     float sample(float in)
     {
@@ -161,7 +183,7 @@ struct CavernsReverb : os::Effect<CavernsReverb> {
         left = l;
         right = r;
     }
-    void reverb(float in, float &l, float &r)                           /* the reverb: its two outputs */
+    void reverb(float in, float &l, float &r)                           /* the reverb core: its two outputs */
     {
         /* (members into locals first: after a write to a line the compiler would read them again) */
         float f = frac(), a = damp, x = in * 0.5f, ag = ap_g, zz[4], gg[4], dd[4];
