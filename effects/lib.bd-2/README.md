@@ -1,4 +1,4 @@
-# BD-2 Blues Driver (Open Stomp)
+# BD-2
 
 The amp-like overdrive: two stages that clip on their own, so it breaks up and cleans up with your picking and your guitar's volume knob, from a hint of crunch to a thick, saturated drive. Good for blues and rock, and as a full-range boost into a driven amp.
 
