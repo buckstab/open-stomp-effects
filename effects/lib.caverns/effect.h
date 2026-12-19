@@ -1,4 +1,4 @@
-/* Caverns Chain: a standalone delay-into-reverb routing effect, after the Keeley Caverns Delay Reverb V2. Keeley publishes no
+/* Caverns: a tape-style delay into a three-mode reverb, after the Keeley Caverns Delay Reverb V2. Keeley publishes no
  * schematic or algorithm, so this is built from what the pedal is documented to do, not from its code. Full scale is
  * 1.0. It returns only what it adds (the repeats and the reverb); the dry signal passes by itself, as in the Duck
  * Delay and the Slo. Set either Blend to zero and the other runs alone, as with the pedal's two footswitches.
@@ -10,9 +10,9 @@
  *   Time      30 .. 650 ms
  *   Repeats   0 to 105 % feedback (self-oscillation at the top)
  *   Blend     the repeats' level
- *   Delay Mod the 3-way switch: Off, Light or Deep wow and flutter on the delay time, +-0.3 % or +-1 % of it
- *             (a 6.5 Hz flutter, a fifth as deep, comes with it)
- *   Rate      the wow's speed, 0.1 .. 6 Hz
+ *   Rate      the wow's speed, 0.1 .. 6 Hz: one knob for the whole pedal, shared with the reverb's (below)
+ *   (Mod)     the pedal's 3-way Mod switch is not a knob here (see the note at the end): it is fixed at Light, wow and
+ *             flutter on the delay time of +-0.3 % of it, and a 6.5 Hz flutter a fifth as deep
  *
  * Reverb (fed the dry signal and the repeats together, so the repeats echo into the room): four all-pass diffusers,
  * then a 4-line feedback delay network (Hadamard mixing) whose lines are 28 .. 53 ms long, each with a low-pass in
@@ -26,15 +26,21 @@
  *   Modulated the lines wobble hard, +-24 samples each way, a quarter turn apart: a choral, swimming reverb. Its Rate is the
  *             wobble's speed
  *   Decay     the decay time (-60 dB), 0.5 .. 12 s (Spring: halved)
- *   Warmth    the low-passes' corner, in the loop and on the output, from 8 kHz down to 1 kHz: more is warmer (darker)
- *   Blend     the reverb's level
+ *   Blend     the reverb's level (Reverb Blend)
+ *   (Warmth)  the pedal's Warmth is not a knob here (see the note at the end): the low-passes, in the loop and on the
+ *             output, are fixed at 3.5 kHz
  *
  * Spring is an approximation: a real spring's dispersion is not modeled. The delay and reverb ranges, the roll-offs,
  * the modulation depths, the shimmer's level and the meaning of Rate in Shimmer are this model's choices. Not
  * modeled: the pedal's Trails/true bypass switch and its two-pedal switching mode. Memory: the reverb's network and
  * diffusers in one ring of 16,384 samples, the delay's line, and the shimmer's. Stereo: fed the mix of both sides;
  * the right side is another orthogonal mix of the four lines, and the delay is the same on both (a mono block: the
- * left alone). */
+ * left alone).
+ *
+ * Seven knobs, because the build script allows no more: Time, Repeats, Delay Blend, Decay, Reverb Blend, Reverb Mode
+ * and one Rate. The pedal's ten controls are cut down by sharing the two Rate knobs (the delay's wow and the
+ * reverb's tremolo or wobble speed now move together), fixing the Mod switch at Light and fixing Warmth at 3.5 kHz.
+ * Those three are the constants WOW, WARMTH and the one Rate knob below; change them to taste. */
 #pragma once
 #include "os/osfx.h"
 
@@ -79,25 +85,21 @@ template <int K> constexpr Layout<K> lay(const int (&len)[K], int extra)   /* st
 struct Caverns : os::Effect<Caverns> {
     static constexpr os::Info info = os::Info{"Caverns", os::Kind::Delay}.id("lib.caverns").author("Open Stomp")
                                          .ring_out().stereo();
-    static constexpr const char *DMODS[3] = {"Off", "Light", "Deep"};
     static constexpr const char *RMODES[3] = {"Spring", "Shimmer", "Modulated"};
 
     os::Knob time{"Time", 30.0f, 650.0f, 300.0f, os::Unit::ms, os::Taper::Log, os::Glide::None};
     os::Knob repeats{"Repeats", 0.0f, 1.0f, 0.35f, os::Unit::Percent};
     os::Knob delay_blend{"Delay Blend", 0.0f, 1.0f, 0.4f, os::Unit::Percent};
-    os::Knob delay_rate{"Delay Rate", 0.1f, 6.0f, 0.8f, os::Unit::Hz, os::Taper::Log};
-    os::Knob delay_mod{"Delay Mod", DMODS, 3, 1};
     os::Knob decay{"Decay", 0.0f, 1.0f, 0.5f};
-    os::Knob warmth{"Warmth", 0.0f, 1.0f, 0.4f};
     os::Knob reverb_blend{"Reverb Blend", 0.0f, 1.0f, 0.4f, os::Unit::Percent};
-    os::Knob reverb_rate{"Reverb Rate", 0.1f, 6.0f, 1.0f, os::Unit::Hz, os::Taper::Log};
     os::Knob reverb_mode{"Reverb Mode", RMODES, 3, 0};
+    os::Knob rate{"Rate", 0.1f, 6.0f, 1.0f, os::Unit::Hz, os::Taper::Log};   /* the delay's wow; the reverb's tremolo or wobble */
 
     /* the delay */
     static constexpr float REPEATS_MAX = 1.05f;                          /* the feedback gain at Repeats full */
     static constexpr float TAPE_HZ = 4500.0f, LOCUT_HZ = 40.0f;
     static constexpr float SOFT = 1.0f;                                  /* full scale: where the loop's feedback flattens */
-    static constexpr float WOW[3] = {0.0f, 0.003f, 0.010f};              /* the 3-way switch, as a fraction of the delay */
+    static constexpr float WOW = 0.003f;                                 /* the Mod switch, fixed at Light: a fraction of the delay */
     static constexpr float FLUTTER_HZ = 6.5f, FLUTTER_RATIO = 0.2f;
     /* the reverb */
     static constexpr int LINES[4] = {1327, 1699, 2113, 2539}, DIFF[4] = {113, 211, 337, 479};
@@ -107,7 +109,8 @@ struct Caverns : os::Effect<Caverns> {
     static constexpr caverns::Layout<8> L = caverns::lay(SIZES, 0);
     static_assert(L.o[7] + DIFF[3] + 2 <= 16384, "the ring holds every line");
     static constexpr float DECAY_MIN = 0.5f, DECAY_MAX = 12.0f;          /* seconds */
-    static constexpr float WARM_HZ = 8000.0f, WARM_OCT = 3.0f;           /* 8 kHz .. 1 kHz */
+    static constexpr float WARM_HZ = 8000.0f, WARM_OCT = 3.0f;           /* 8 kHz .. 1 kHz, as Warmth goes 0 .. 1 */
+    static constexpr float WARMTH = 0.4f;                                /* Warmth, fixed: 3.5 kHz */
     static constexpr float SHIMMER = 0.4f, SHIMMER_HZ = 3000.0f;
     static constexpr float TREM_DEPTH = 0.4f;                            /* Spring: the tremolo takes the level down to 60 % */
     static constexpr float WOBBLE_SPRING_HZ = 0.4f;
@@ -121,7 +124,6 @@ struct Caverns : os::Effect<Caverns> {
     float g[4] = {}, z[4] = {}, m0[4] = {}, m1[4] = {};                  /* line gains, damping; wobble at block ends */
     float d = -1.0f, target = 0.0f, glide = 0.0f;                        /* the delay in samples now, its target, its speed */
     float wow_ph = 0.0f, wow_inc = 0.0f, flutter_ph = 0.0f, flutter_inc = 0.0f;
-    float wow_depth = 0.0f;                                              /* the switch's setting */
     float ph = 0.0f, trem_ph = 0.0f, trem_inc = 0.0f;                    /* the lines' wobble, and the spring's tremolo */
     float damp = 0.5f, ap_g = 0.65f, wobble_depth = (float)SMALL;
     int rmode = 0;
@@ -150,27 +152,24 @@ struct Caverns : os::Effect<Caverns> {
         up_line.clear();
         for (int j = 0; j < 4; j++) z[j] = 0.0f;
         tape1.reset(); tape2.reset(); tape_lo.reset(); shimmer_lp.reset(); out_l.reset(); out_r.reset(); low_cut.reset();
-        d = -1.0f;
-        wow_ph = flutter_ph = trem_ph = ph = 0.0f;
     }
     void knobs_changed()
     {
         rmode = reverb_mode.index();
         os::LowPass1 lp;
-        lp.set(WARM_HZ * os::exp2(-WARM_OCT * warmth), fs());
+        lp.set(WARM_HZ * os::exp2(-WARM_OCT * WARMTH), fs());
         damp = lp.a;
         out_l.a = out_r.a = lp.a;
         ap_g = rmode == 0 ? 0.75f : 0.65f;
         wobble_depth = rmode == 2 ? (float)MOD : (float)SMALL;
-        wow_depth = WOW[delay_mod.index()];
     }
     void block()
     {
         float ms = time;
         target = ms * 0.001f * fs();
         if (d < 0.0f) d = target;
-        float dr = delay_rate, rr = reverb_rate;
-        wow_inc = dr / fs();
+        float rr = rate;
+        wow_inc = rr / fs();
         trem_inc = rr / fs();
         t60.to(os::exp_map(decay, DECAY_MIN, DECAY_MAX) * (rmode == 0 ? 0.5f : 1.0f));
         t60.glide(glide_k());
@@ -193,11 +192,11 @@ struct Caverns : os::Effect<Caverns> {
         if (wow_ph >= 1.0f) wow_ph -= 1.0f;
         flutter_ph += flutter_inc;
         if (flutter_ph >= 1.0f) flutter_ph -= 1.0f;
-        float mod = wow_depth * (smooth(tri(wow_ph)) + FLUTTER_RATIO * smooth(tri(flutter_ph)));
+        float mod = WOW * (smooth(tri(wow_ph)) + FLUTTER_RATIO * smooth(tri(flutter_ph)));
         float repeat = tape2.tick(tape1.tick(dline.tapf(d * (1.0f + mod))));
         dline.in(SOFT * os::sat((in + fb * tape_lo.hp(repeat)) * (1.0f / SOFT)));
         float echo = repeat * db;
-        /* Parallel dry and delay-wet feed into reverb, after the delay block. */
+        /* the reverb hears the dry signal and the repeats */
         float x = low_cut.tick(in + echo);
         float rl, rr;
         if (rmode == 1) {                                               /* Shimmer: its own tail, up an octave */
