@@ -1,62 +1,54 @@
-# MT-2 Metal Zone-inspired effect (Open Stomp)
+# MT-2 Metal Zone inspired Open Stomp effect, v2
 
-An **unofficial, mono high-gain distortion** based on the *behavior* and main controls of the BOSS MT-2 Metal Zone (standard model, **not** MT-2W). Written in the same Open Stomp C++ `os::Effect<T>` structure as the other effects in this project.
+Unofficial, **behavioral** high-gain emulation. Not a measured BOSS circuit model.
 
-This is **not** an exact circuit emulation or a measured hardware match. The pedal uses a complex dual-stage analog gain circuit and multiple filters; the code provides a lightweight behavioral approximation with two clipped stages, pre/post EQ and modeled three-band active EQ.
+## Fixes
 
-## Hardware-matched controls
+- **Live knobs:** `block()` now reads all six controls on every audio block and recalculates the corresponding DSP parameters when any changes. It does not depend on the host invoking a custom `knobs_changed()` callback.
+- **Audible gain:** Drive stage 1 now ranges **10x to 230x** and stage 2 **3x to 48x**, versus the previous 2-20x and 2-14x. Reduced clipping thresholds produce saturation even with lower-level DI inputs. This is a deliberately more aggressive approximation, not a calibrated hardware setting.
+- **Level:** modeled output gain increased to `5 * Level^2`. **Turn your monitoring volume down for initial tests.**
+- **Updated version:** `.version(2)` with the same module ID, `lib.mt-2`, so the new build is identified separately from the old module.
 
-Values are normalized from 0 to 1 in this effect:
+## Controls
 
-| Parameter | Modeled behavior | Default |
-| --- | --- | --- |
-| Level | Output volume (0 mutes, model scale up to 2.5x) | 0.40 |
-| Dist | Drive through two cascaded saturation stages | 0.55 |
-| Low | Low-shelf cut/boost, -15 to +15 dB | 0.50 |
-| Middle | Peak EQ cut/boost, -15 to +15 dB | 0.50 |
-| Mid Freq | Sweeps that peak from 200 to 5,000 Hz logarithmically | 0.50 |
-| High | High-shelf cut/boost, -15 to +15 dB | 0.50 |
+| Control | Range, normalized 0-1 | Default |
+| --- | --- | ---: |
+| Level | Output volume, 0=mute | 0.40 |
+| Dist | Two cascaded clipping stages, increased gain | 0.60 |
+| Low | ±15 dB low shelf, estimated frequency 115 Hz | 0.50 |
+| Middle | ±15 dB parametric peak, estimated Q 1.05 | 0.50 |
+| Mid Freq | 200 Hz to 5 kHz logarithmic mid sweep | 0.50 |
+| High | ±15 dB high shelf, estimated frequency 3.2 kHz | 0.50 |
 
-The **physical MT-2** features a dual-stage gain circuit; a post-distortion Low/Middle/High EQ with up to ±15 dB shaping; and variable mid frequency of **200 Hz to 5 kHz**. The front-panel controls are LEVEL, DIST, LOW, HIGH, MIDDLE and MID FREQ (some are concentric knobs). The on/off function remains the **host's effect bypass**. Buffered bypass input/output behavior, LED and battery functions are not modeled.
+## Installation
 
-## DSP structure
-
-`Input -> 95 Hz low cut -> 1st soft-clipping stage -> 5.8 kHz low pass -> 180 Hz low cut -> 2nd soft-clipping stage -> 4.6 kHz low pass -> 6 kHz low pass -> Bass shelf -> Mid bell -> Treble shelf -> DC blocker -> Level -> Output`
-
-Numbers above are **design estimates**, not verified component values. The shelves use estimated corners of 110 Hz and 3.6 kHz and the mid peak uses **Q=1.05** (also estimated). RBJ-style biquads implement the three EQ controls. The low-pass and high-pass treatment is intentionally light on CPU, and saturation uses a rational nonlinear function.
-
-### Limitations
-
-- The manufacturer documents **seven** pre/post-distortion filter stages, but this model does not reconstruct each of their actual analog transfer functions.
-- No oversampling is present. Very high gain can cause audible digital aliasing, especially on high notes.
-- Filter-coefficient changes for live EQ automation are not interpolated. Rapid changes may click.
-- No detailed diode, op-amp, component-tolerance, noise or dynamic supply analysis is included.
-- Level-knob calibration and the pre/post cutoff choices are approximations, not measured specifications.
-- Boosting several bands by +15 dB can substantially raise output levels. Begin testing with a low monitoring volume.
-
-## Install/build
-
-1. Create `effects/lib.mt-2/` inside your Open Stomp effects repository.
-2. Place `mt2_effect.h` there, **renaming it to `effect.h`**.
-3. From the repository root, run:
+1. Replace `effects/lib.mt-2/effect.h` with **`mt2_effect_fixed.h`**, renaming the new file to `effect.h`.
+2. In the `open-stomp-effects` repository run:
 
 ```sh
 python3 tools/build_index.py --only lib.mt-2
 ```
 
-This source uses the same SDK constructs as the supplied reference: `os::Info`, `os::Kind::Drive`, `os::Knob`, `os::Smooth`, `init`, `reset`, `knobs_changed`, `block`, `run`, `OS_EFFECT`. The coefficient math uses **only float inputs and constants**, deliberately avoiding the earlier `-Werror=double-promotion` issue. Device build and real-hardware sound still require verification against your installed SDK.
+3. Install/replace the new module through Open Stomp Manager; rebuilding alone doesn't update what's installed on the pedal. Verify that it identifies **version 2**, then disable/re-enable the effect or reload the preset if needed.
 
-## Starting settings (suggested, not official presets)
+## Verify that the knobs are active
 
-| Use | Level | Dist | Low | Middle | Mid Freq | High |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Tight metal rhythm | 0.42 | 0.65 | 0.56 | 0.38 | 0.47 | 0.52 |
-| Cutting lead | 0.40 | 0.60 | 0.50 | 0.62 | 0.55 | 0.56 |
-| Scooped heavy rhythm | 0.38 | 0.75 | 0.60 | 0.30 | 0.49 | 0.56 |
+1. Set Level 0.35, Dist 0.60, EQs halfway; listen at low volume.
+2. Change **Dist** from 0.0 to 1.0: the amount of compression/saturation should rise noticeably.
+3. Set **High** from 0.0 to 1.0: the brightness should change clearly.
+4. Set **Middle** at 0.0 or 1.0, then rotate **Mid Freq** across its range: the cut/boost should sweep audibly. With Middle at 0.5, Mid Freq should have almost no audible effect because the bell is flat.
+5. Adjust Low 0.0 to 1.0 to test bass response. Level should control loudness and mute at zero.
 
-## Verified references
+## Technical limitations
 
-- [BOSS MT-2 official product page](https://www.boss.info/us/products/mt-2/Ta/?lang=en-US): design features, EQ ranges and mid-frequency sweep.
-- [Open Stomp effect SDK](https://open-stomp.dev/firmware/sdk): source structure and build conventions.
+- Simplified rational soft clipping and estimated pre/post-distortion filters; no verified component values, oversampling or exact gain calibration.
+- EQ coefficient changes are not interpolated, which can click during rapid knob turns.
+- With high gain, aliasing may be audible; clipping and loud output are possible after the effect/amp.
+- Host bypass is used; the physical pedal's buffered bypass circuit is not modeled.
 
-Independent implementation. Not developed or endorsed by BOSS/Roland.
+## Sources
+
+- [BOSS MT-2 specifications](https://www.boss.info/us/products/mt-2/Ta/?lang=en-US)
+- [Open Stomp effect SDK](https://open-stomp.dev/firmware/sdk)
+
+Independent implementation, not affiliated with BOSS/Roland.
