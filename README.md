@@ -75,6 +75,7 @@ tools/test_signal.py      the guitar-like test recording the checks play through
 | [Dimension](effects/lib.dimension/README.md) | Mod, stereo | Boss DC-2 Dimension C |
 | [Doubletrack](effects/lib.doubletrack/README.md) | Mod, stereo | Strymon Deco |
 | [Dual Phase](effects/lib.dual-phase/README.md) | Mod, stereo | Mu-Tron Bi-Phase |
+| [Eleven](effects/lib.eleven/README.md) | Mod, stereo | Electro-Harmonix Mod 11 |
 | [Freq Shifter](effects/lib.freq-shifter/README.md) | Mod, stereo | Bode Frequency Shifter |
 | [Harmonic Trem](effects/lib.harmonic-trem/README.md) | Mod, stereo | The harmonic tremolo of Fender brownface amps |
 | [Ladder Filter](effects/lib.ladder-filter/README.md) | Mod, stereo | Moog Moogerfooger MF-101 Lowpass Filter |
