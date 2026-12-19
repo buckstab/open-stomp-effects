@@ -7,7 +7,7 @@
 
 struct MetalZoneMT2 : os::Effect<MetalZoneMT2> {
     static constexpr os::Info info = os::Info{"MT-2", os::Kind::Drive}
-        .id("lib.mt-2").author("Open Stomp").version(2);
+        .id("lib.mt-2").author("Open Stomp");
 
     os::Knob level{"Level", 0.0f, 1.0f, 0.40f};
     os::Knob dist{"Dist", 0.0f, 1.0f, 0.60f};
