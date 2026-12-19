@@ -101,7 +101,8 @@ struct PackRat : os::Effect<PackRat> {
     }
     void knobs_changed()
     {
-        mode_idx = (int)os::lin(mode, 0.0f, 5.999f);
+        //mode_idx = (int)os::lin(mode, 0.0f, 5.999f);
+		mode_idx = (int)(os::clamp(float(mode), 0.0f, 5.0f) + 0.5f);
 		float r = 100.0f + 100e3f * os::taper_audio(distortion);   /* the pot, and a little left at zero */
         rdist.to(r);
         feedback_cap.set(os::clamp(os::rc_hz(r, 100e-12f), 20.0f, 0.45f * fs()), fs());
