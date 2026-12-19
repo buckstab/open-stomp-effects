@@ -26,8 +26,8 @@
 struct Tumnus : os::Effect<Tumnus> {
     static constexpr os::Info info = os::Info{"Tumnus Deluxe", os::Kind::Drive}.id("lib.tumnus").author("Open Stomp");
 	static constexpr const char *ONOFF[2] = {"Off", "On"};
-    os::Knob gain{"Gain", 0.0f, 1.0f, 0.4f};
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
+    os::Knob gain{"Gain", 0.0f, 1.0f, 0.3f};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f};
     os::Knob treble{"Treble", 0.0f, 1.0f, 0.5f};
     os::Knob mids{"Mids", 0.0f, 1.0f, 0.5f};
     os::Knob bass{"Bass", 0.0f, 1.0f, 0.5f};
