@@ -24,12 +24,14 @@
 #include "os/osfx.h"
 
 struct CompPlus : os::Effect<CompPlus> {
-    static constexpr os::Info info = os::Info{"Compressor Plus", os::Kind::Drive}.id("lib.compplus").author("Open Stomp");
+    static constexpr os::Info info = os::Info{"Comp+", os::Kind::Drive}.id("lib.compplus").author("Open Stomp");
+	static constexpr const char *PICKUPS[2] = {"Single", "Humbucker"};
+	
     os::Knob sustain{"Sustain", 0.0f, 1.0f, 0.4f};
     os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
     os::Knob blend{"Blend", 0.0f, 1.0f, 0.5f};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.3f};
-    os::Knob pickup{"Pickup", 0.0f, 1.0f, 1.0f};                /* below the middle: Single Coil; above: Humbucker */
+    os::Knob pickup{"Pickup", PICKUPS, 2, 0};				     /* below the middle: Single Coil; above: Humbucker */
 
     static constexpr float SUSTAIN_DB = 30.0f;                   /* Sustain at full */
     static constexpr float THRESHOLD = 0.4f;                     /* volts: where the compressor settles loud notes */
@@ -62,7 +64,8 @@ struct CompPlus : os::Effect<CompPlus> {
         mix.to(os::lin(blend, 0.0f, 1.0f));
         tone_g.to(os::db_to_gain(os::lin(tone, 0.0f, TONE_DB)) - 1.0f);
         out.to(os::db_to_gain(os::lin(level, -15.0f, 15.0f)));
-        bool humbucker = os::lin(pickup, 0.0f, 1.0f) > 0.5f;
+        //bool humbucker = os::lin(pickup, 0.0f, 1.0f) > 0.5f;
+        bool humbucker = pickup.index();
         float release_ms = humbucker ? RELEASE_HUMBUCKER_MS : RELEASE_SINGLE_COIL_MS;
         release_a = 1.0f / (1.0f + fs() * release_ms * 1e-3f);
     }

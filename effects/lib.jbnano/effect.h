@@ -23,9 +23,10 @@
 
 struct JbNano : os::Effect<JbNano> {
     static constexpr os::Info info = os::Info{"JB Nano", os::Kind::Drive}.id("lib.jbnano").author("Open Stomp");
+	static constexpr const char *ONOFF[2] = {"Off", "On"};
     os::Knob gain{"Gain", 0.0f, 1.0f, 0.5f};
     os::Knob attack{"Attack", 0.0f, 1.0f, 0.5f};
-    os::Knob treble_boost{"Treble Boost", 0.0f, 1.0f, 0.0f};    /* below the middle: off; above: on (the footswitch) */
+    os::Knob treble_boost{"Treble Boost", ONOFF, 2, 0};    /* below the middle: off; above: on (the footswitch) */
 
     static constexpr float GAIN_DB = 30.0f;                      /* Gain at full */
     static constexpr float TREBLE_HZ = 1500.0f;
@@ -54,7 +55,7 @@ struct JbNano : os::Effect<JbNano> {
     }
     void knobs_changed()
     {
-        bool on = os::lin(treble_boost, 0.0f, 1.0f) > 0.5f;
+        bool on = treble_boost.index();
         treble_g.to(on ? os::db_to_gain(TREBLE_DB) - 1.0f : 0.0f);
         drive.to(os::db_to_gain(os::lin(gain, 0.0f, GAIN_DB)));
         attack_a = 1.0f / (1.0f + fs() * os::lin(attack, ATTACK_MIN_MS, ATTACK_MAX_MS) * 1e-3f);

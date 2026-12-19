@@ -9,9 +9,9 @@ struct BluesDriverBD2 : os::Effect<BluesDriverBD2> {
     static constexpr os::Info info = os::Info{"BD-2", os::Kind::Drive}
         .id("lib.bd-2").author("Open Stomp");
 
-    os::Knob level{"Level", 0.0f, 1.0f, 0.55f};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.4f};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f};
-    os::Knob gain{"Gain", 0.0f, 1.0f, 0.35f};
+    os::Knob gain{"Gain", 0.0f, 1.0f, 0.3f};
 
     struct OnePole {
         float a = 0.0f, z = 0.0f;

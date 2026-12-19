@@ -45,9 +45,9 @@ inline float diodeNode(float drive, float prior, float gCap) {
 struct Ds1a : os::Effect<Ds1a> {
     static constexpr os::Info info = os::Info{"DS-1A", os::Kind::Drive}
         .id("lib.ds1a").author("Open Stomp");
-    os::Knob distortion{"Distortion", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
+    os::Knob distortion{"Distortion", 0.0f, 1.0f, 0.3f, os::Unit::Percent};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f, os::Unit::Percent};
 
     static constexpr float R13 = 4700.0f, Rdist = 100000.0f, C8 = 0.47e-6f;
     static constexpr float R14 = 2200.0f, C10 = 10e-9f;

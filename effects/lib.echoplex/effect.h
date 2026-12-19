@@ -27,7 +27,7 @@
 #include "os/osfx.h"
 
 struct Echoplex : os::Effect<Echoplex> {
-    static constexpr os::Info info = os::Info{"Echoplex", os::Kind::Delay}.id("lib.echoplex").author("Open Stomp")
+    static constexpr os::Info info = os::Info{"Echoplex-3", os::Kind::Delay}.id("lib.echoplex").author("Open Stomp")
                                          .ring_out();
 
     os::Knob delay{"Delay", 40.0f, 750.0f, 300.0f, os::Unit::ms, os::Taper::Log, os::Glide::None};

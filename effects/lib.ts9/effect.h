@@ -144,9 +144,9 @@ struct Ts9 : os::Effect<Ts9> {
     static constexpr os::Info info =
         os::Info{"TS9", os::Kind::Drive}.id("lib.ts9").author("Open Stomp");
 
-    os::Knob drive{"Drive", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
+    os::Knob drive{"Drive", 0.0f, 1.0f, 0.3f, os::Unit::Percent};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f, os::Unit::Percent};
 
     // Input buffer.
     static constexpr float kRin     = 446000.0f;   // input impedance of the buffer

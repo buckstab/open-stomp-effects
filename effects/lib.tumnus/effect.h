@@ -25,12 +25,13 @@
 
 struct Tumnus : os::Effect<Tumnus> {
     static constexpr os::Info info = os::Info{"Tumnus Deluxe", os::Kind::Drive}.id("lib.tumnus").author("Open Stomp");
+	static constexpr const char *ONOFF[2] = {"Off", "On"};
     os::Knob gain{"Gain", 0.0f, 1.0f, 0.4f};
     os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
     os::Knob treble{"Treble", 0.0f, 1.0f, 0.5f};
     os::Knob mids{"Mids", 0.0f, 1.0f, 0.5f};
     os::Knob bass{"Bass", 0.0f, 1.0f, 0.5f};
-    os::Knob hot{"Hot", 0.0f, 1.0f, 0.0f};                      /* below the middle: Normal; above: Hot */
+    os::Knob hot{"Hot", ONOFF, 2, 0};                      		 /* below the middle: Normal; above: Hot */
 
     static constexpr float BOOST_MAX = 60.0f;                    /* gained path's gain at full Gain, Normal */
     static constexpr float CLEAN_MIN = 0.5f;                     /* clean path's gain at full Gain */
@@ -100,7 +101,7 @@ struct Tumnus : os::Effect<Tumnus> {
     void knobs_changed()
     {
         float g = os::taper_audio(gain);
-        bool is_hot = os::lin(hot, 0.0f, 1.0f) > 0.5f;
+        bool is_hot = hot.index();
         float k = BOOST_MAX * g * (is_hot ? 2.0f : 1.0f);
         boost.to(k);
         clean.to(1.0f - (1.0f - CLEAN_MIN) * g);

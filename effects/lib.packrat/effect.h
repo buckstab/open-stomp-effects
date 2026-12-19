@@ -28,12 +28,12 @@
 
 struct PackRat : os::Effect<PackRat> {
     static constexpr os::Info info = os::Info{"PackRat", os::Kind::Drive}.id("lib.packrat").author("Open Stomp");
-	static constexpr const char *MODES[6] = {"OG", "White", "Turbo", "BRAT", "Dirty", "LA"};
+	static constexpr const char *MODES[9] = {"OG", "White", "Turbo", "BRAT", "Dirty", "LA", "Landgraff MO'D", "C Wave Cannon", "JHS Mode"};
     os::Knob volume{"Volume", 0.0f, 1.0f, 0.5f};
 	os::Knob distortion{"Distortion", 0.0f, 1.0f, 0.5f};
     os::Knob filter{"Filter", 0.0f, 1.0f, 0.4f};
     //os::Knob mode{"Mode", 0.0f, 5.0f, 0.0f};                    /* six equal steps: OG, White, Turbo, BRAT, Dirty, LA */
-	os::Knob mode{"Mode", MODES, 6, 0};
+	os::Knob mode{"Mode", MODES, 9, 0};
     
 	/* dB to add at Distortion 0, 1/4, 1/2, 3/4, 1 for Volume at noon to match bypass in the silicon modes (the
      * Ratt2's: halfway between a bass recording and a guitar one) */

@@ -28,7 +28,7 @@ struct Klone : os::Effect<Klone> {
     static constexpr os::Info info = os::Info{"Klone", os::Kind::Drive}.id("lib.klone").author("Open Stomp");
     os::Knob gain{"Gain", 0.0f, 1.0f, 0.3f};
     os::Knob treble{"Treble", 0.0f, 1.0f, 0.5f};
-    os::Knob output{"Output", 0.0f, 1.0f, 0.5f};
+    os::Knob output{"Output", 0.0f, 1.0f, 0.3f};
 
     /* dB to add at Gain 0, 1/4, 1/2, 3/4, 1 for Output at noon (Treble at noon) to match bypass.
      * PROVISIONAL: worked out on a synthetic plucked-string signal (broadband RMS, about 80 mV rms) against stand-in

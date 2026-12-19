@@ -25,8 +25,8 @@
 #include "os/osfx.h"
 
 struct Ego : os::Effect<Ego> {
-    static constexpr os::Info info = os::Info{"Ego", os::Kind::Drive}.id("lib.ego").author("Open Stomp");
-    os::Knob volume{"Volume", 0.0f, 1.0f, 0.5f};
+    static constexpr os::Info info = os::Info{"Ego V2", os::Kind::Drive}.id("lib.ego").author("Open Stomp");
+    os::Knob volume{"Volume", 0.0f, 1.0f, 0.3f};
     os::Knob sustain{"Sustain", 0.0f, 1.0f, 0.4f};
     os::Knob attack{"Attack", 0.0f, 1.0f, 0.5f};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.3f};

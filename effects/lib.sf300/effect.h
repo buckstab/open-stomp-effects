@@ -23,11 +23,13 @@
 
 struct SuperFuzz : os::Effect<SuperFuzz> {
     static constexpr os::Info info = os::Info{"Super Fuzz", os::Kind::Drive}.id("lib.sf300").author("Open Stomp");
-    os::Knob gain{"Gain", 0.0f, 1.0f, 0.5f};
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
+	static constexpr const char *MODES[3] = {"Fuzz 1", "Fuzz 2", "Gain Boost"};
+    os::Knob gain{"Gain", 0.0f, 1.0f, 0.3f};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f};
     os::Knob bass{"Bass", 0.0f, 1.0f, 0.5f};
     os::Knob treble{"Treble", 0.0f, 1.0f, 0.5f};
-    os::Knob mode{"Mode", 0.0f, 1.0f, 0.0f};                    /* three equal steps: Fuzz 1, Fuzz 2, Gain Boost */
+    //os::Knob mode{"Mode", 0.0f, 1.0f, 0.0f};                    
+	os::Knob mode{"Mode", MODES, 3, 0};      					 /* three equal steps: Fuzz 1, Fuzz 2, Gain Boost */
 
     static constexpr float FUZZ_DB = 45.0f, BOOST_DB = 20.0f;    /* Gain at full */
     static constexpr float FUZZ1_V = 2.5f, BIAS = 0.35f;         /* volts; the ceiling's offset, as a fraction of it */
@@ -98,7 +100,8 @@ struct SuperFuzz : os::Effect<SuperFuzz> {
     }
     void knobs_changed()
     {
-        mode_idx = (int)os::lin(mode, 0.0f, 2.999f);
+        //mode_idx = (int)os::lin(mode, 0.0f, 2.999f);
+		mode_idx = mode.index();
         float range = mode_idx == 2 ? BOOST_DB : FUZZ_DB;
         drive.to(os::db_to_gain(os::lin(gain, 0.0f, range)));
         mid_g.to(mode_idx == 1 ? MID_PUSH : 0.0f);               /* (the band is only in Fuzz 2) */

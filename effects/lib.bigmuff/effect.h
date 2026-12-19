@@ -23,8 +23,8 @@
 struct BigMuff : os::Effect<BigMuff> {
     static constexpr os::Info info = os::Info{"Big Muff", os::Kind::Drive}.id("lib.bigmuff").author("Open Stomp");
     os::Knob sustain{"Sustain", 0.0f, 1.0f, 0.5f};
-    os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f};
-    os::Knob volume{"Volume", 0.0f, 1.0f, 0.5f};
+    os::Knob tone{"Tone", 0.0f, 1.0f, 0.45f};
+    os::Knob volume{"Volume", 0.0f, 1.0f, 0.3f};
 
     static constexpr float BOOST = 10.0f;                        /* the input booster's gain */
     static constexpr float BOOST_CEILING = 3.0f;                 /* volts */
