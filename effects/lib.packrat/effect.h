@@ -28,10 +28,10 @@
 
 struct PackRat : os::Effect<PackRat> {
     static constexpr os::Info info = os::Info{"PackRat", os::Kind::Drive}.id("lib.packrat").author("Open Stomp");
-    os::Knob distortion{"Distortion", 0.0f, 1.0f, 0.5f};
-    os::Knob filter{"Filter", 0.0f, 1.0f, 0.4f};
     os::Knob volume{"Volume", 0.0f, 1.0f, 0.5f};
-    os::Knob mode{"Mode", 0.0f, 1.0f, 0.0f};                    /* six equal steps: OG, White, Turbo, BRAT, Dirty, LA */
+	os::Knob distortion{"Distortion", 0.0f, 1.0f, 0.5f};
+    os::Knob filter{"Filter", 0.0f, 1.0f, 0.4f};
+    os::Knob mode{"Mode", 0.0f, 5.0f, 0.0f};                    /* six equal steps: OG, White, Turbo, BRAT, Dirty, LA */
 
     /* dB to add at Distortion 0, 1/4, 1/2, 3/4, 1 for Volume at noon to match bypass in the silicon modes (the
      * Ratt2's: halfway between a bass recording and a guitar one) */
@@ -102,7 +102,7 @@ struct PackRat : os::Effect<PackRat> {
     void knobs_changed()
     {
         mode_idx = (int)os::lin(mode, 0.0f, 5.999f);
-        float r = 100.0f + 100e3f * os::taper_audio(distortion);   /* the pot, and a little left at zero */
+		float r = 100.0f + 100e3f * os::taper_audio(distortion);   /* the pot, and a little left at zero */
         rdist.to(r);
         feedback_cap.set(os::clamp(os::rc_hz(r, 100e-12f), 20.0f, 0.45f * fs()), fs());
         bandwidth.set(os::clamp(1.0e6f / (1.0f + r / 47.0f), 20.0f, 0.45f * fs()), fs());

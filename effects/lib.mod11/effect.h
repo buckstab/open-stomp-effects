@@ -40,7 +40,7 @@
 #include "os/osfx.h"
 
 struct Mod11 : os::Effect<Mod11> {
-    static constexpr os::Info info = os::Info{"Mod 11", os::Kind::Mod}.id("lib.mod11").author("Open Stomp");
+    static constexpr os::Info info = os::Info{"EHX Mod 11", os::Kind::Mod}.id("lib.mod11").author("Open Stomp");
     static constexpr const char *TYPES[11] = {"Trem", "Harmony", "Vibrato", "Uni", "Chorus", "Rotary", "Flange", "TZF",
                                               "Phase", "Pitch", "Filter"};
     static constexpr const char *MODES[3] = {"Normal", "Env Rate", "Env Depth"};

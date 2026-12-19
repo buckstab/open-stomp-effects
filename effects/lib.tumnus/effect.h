@@ -24,7 +24,7 @@
 #include "os/osfx.h"
 
 struct Tumnus : os::Effect<Tumnus> {
-    static constexpr os::Info info = os::Info{"Tumnus", os::Kind::Drive}.id("lib.tumnus").author("Open Stomp");
+    static constexpr os::Info info = os::Info{"Tumnus Deluxe", os::Kind::Drive}.id("lib.tumnus").author("Open Stomp");
     os::Knob gain{"Gain", 0.0f, 1.0f, 0.4f};
     os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
     os::Knob treble{"Treble", 0.0f, 1.0f, 0.5f};

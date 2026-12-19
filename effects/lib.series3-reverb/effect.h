@@ -59,7 +59,7 @@ template <int K> constexpr Layout<K> lay(const int (&len)[K], int extra)   /* st
 } // namespace series3
 
 struct Series3Reverb : os::Effect<Series3Reverb> {
-    static constexpr os::Info info = os::Info{"Series 3 Reverb", os::Kind::Reverb}.id("lib.series3-reverb")
+    static constexpr os::Info info = os::Info{"JHS S3", os::Kind::Reverb}.id("lib.series3-reverb")
                                          .author("Open Stomp").ring_out().stereo();
     static constexpr const char *ONOFF[2] = {"Off", "On"};
     os::Knob verb{"Verb", 0.0f, 1.0f, 0.4f, os::Unit::Percent};
