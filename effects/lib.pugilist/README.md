@@ -2,7 +2,7 @@
 
 Two independent distortion engines in one: a bright, tight lead drive (A) and a heavier, thicker distortion (B). Use
 either on its own, stack them in series like two amp channels, or run them side by side, with a shared Tone and Level
-and a Mid Cut and Bass Boost to glue the result together: from articulate crunch to crushing saturation.
+and a Mid Cut and Bass Boost to glue the result together.
 
 | Knob | What it does |
 |---|---|
