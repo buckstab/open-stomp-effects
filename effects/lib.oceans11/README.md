@@ -1,9 +1,8 @@
 # Oceans 11
 
-Eleven reverbs in one effect, from the essential to the exotic: a concert hall, a classic spring, a warm plate, reverse
-reverb, echoes through a plate, tremolo reverb, modulated reverb, a dynamic reverb that swells, gates or ducks, an
-auto-infinite wash, a shimmering octave reverb, and a polyphonic reverb with two pitch shifters in front. An Infinite
-switch holds whatever is ringing.
+Eleven reverbs in one effect: a concert hall, a classic spring, a warm plate, reverse
+reverb, echoes through plate, tremolo reverb, modulated reverb, a dynamic reverb, gates or ducks, an
+auto-infinite wash, a shimmering octave reverb, and a polyphonic reverb with two pitch shifters in front.
 
 | Knob | What it does |
 |---|---|

@@ -2,7 +2,7 @@
 
 A two-channel pedal in the Dumble tradition: a sustaining, singing overdrive channel for violin-like lead tones, and a
 clean buffered boost channel that you can run alone, after the overdrive for a lead lift, or before it to push the
-overdrive into thicker distortion. Neck pickup, medium-high drive, EQ rolled back: that's the singing tone.
+overdrive into thicker distortion.
 
 | Knob | What it does |
 |---|---|

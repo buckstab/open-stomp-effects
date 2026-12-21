@@ -2,7 +2,7 @@
 
 Four pedals in one: a clean **Boost**, a warm **Overdrive**, a tight **Distortion** and a spitting **Fuzz**, behind
 one set of knobs. Pick a voice with Mode, set how hard it hits with Gain, and use Character for the one control that
-voice needs most. Run it alone, or kick an amp into breakup with the Boost.
+voice needs most.
 
 | Knob | What it does |
 |---|---|
