@@ -10,7 +10,7 @@
 #include "os/osfx.h"
 
 namespace semishift {
-constexpr int kSize   = 8192;                     // 32 KB, power of two
+constexpr int kSize   = 2048;                     // 4 KB as int16, power of two
 constexpr int kMask   = kSize - 1;
 constexpr int kFade   = 256;                      // splice crossfade
 constexpr int kSearch = 192;                      // samples reserved for search
@@ -18,6 +18,8 @@ constexpr int kLagMin = kFade + kSearch + 32;     // 480
 constexpr int kLagMax = 1056;                     // periods down to ~45 Hz
 constexpr int kWindow = 384;                      // correlation window
 constexpr float kStart = 600.0f;                  // safe read delay
+constexpr float kToInt = 16383.0f;                // headroom up to +/-2.0
+constexpr float kToFloat = 1.0f / kToInt;
 
 inline float clamp01(float x) {
     if (x < 0.0f) return 0.0f;
@@ -35,14 +37,18 @@ inline float semitoneRatio(int n) {
 }
 
 struct Ring {
-    float buf[kSize] = {};
+    short buf[kSize] = {};                        // 16-bit to save memory
     int write = 0;
 
     void push(float x) {
         write = (write + 1) & kMask;
-        buf[write] = x;
+        if (x > 2.0f) x = 2.0f;
+        if (x < -2.0f) x = -2.0f;
+        buf[write] = static_cast<short>(x * kToInt);
     }
-    inline float at(int i) const { return buf[(i + 2 * kSize) & kMask]; }
+    inline float at(int i) const {
+        return static_cast<float>(buf[(i + 2 * kSize) & kMask]) * kToFloat;
+    }
 
     // 4-point Hermite read, `d` samples behind the newest input.
     float read(float d) const {
@@ -57,7 +63,7 @@ struct Ring {
         return ((c3 * t + c2) * t + c1) * t + b;
     }
     void reset() {
-        for (int i = 0; i < kSize; ++i) buf[i] = 0.0f;
+        for (int i = 0; i < kSize; ++i) buf[i] = 0;
         write = 0;
     }
 };
@@ -115,10 +121,8 @@ struct SemiShiftPedal : os::Effect<SemiShiftPedal> {
 	static constexpr const char *MODES[2] = {"Down", "Up"};
 	static constexpr const char *SEMITONES[] = {"0", "1", "2", "3", "4", "5", "6", 
 												"7", "8", "9", "10", "11", "12"};
-    // Mode: below 50% = down, 50% and above = up.
+    // Choice knobs; defaults are Up, 1 semitone.
     os::Knob mode{"Mode", MODES, 2, 1};
-    // 13 steps: 0..12 semitones.
-    //os::Knob semitones{"Semitones", 0.0f, 1.0f, 1.0f / 12.0f, os::Unit::Percent};
 	os::Knob semitone{"Semitone", SEMITONES, 13, 1};
 
     semishift::Ring ring;
@@ -138,10 +142,9 @@ struct SemiShiftPedal : os::Effect<SemiShiftPedal> {
     }
 
     void knobs_changed() {
-        //const float amount = semishift::clamp01(semitones);
         const int n = semitone.index();
         const float up = semishift::semitoneRatio(n);
-        const float r = mode.index();
+        const float r = (mode.index() == 1) ? up : 1.0f / up;
         if (r == ratio) return;
         ratio = r;
         splicer.reset();
