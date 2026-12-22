@@ -1,6 +1,6 @@
 # PitchShiftPedal: Two-Knob Guitar Pitch Shifter
 
-Two-knob **Open Stomp** SDK effect, rewritten to match the attached `effect 1.h` structure: `os::Effect`, `os::Info`, two `os::Knob`s, `init`, `reset`, `knobs_changed`, `sample`, and `OS_EFFECT(...)`. Designed for **48 kHz mono float** DSP. This is a fixed-interval transposer, **not** an automatic tuner or note corrector.
+Two-knob **Open Stomp** SDK effect, rewritten to match the attached `effect 1.h` structure: `os::Effect`, `os::Info`, two `os::Knob`s, `init`, `reset`, `knobs_changed`, `sample`, and `OS_EFFECT(...)`. Designed for **48 kHz mono float** DSP..
 
 ## Controls
 
