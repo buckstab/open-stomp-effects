@@ -4,11 +4,11 @@
 //#include <cmath>
 
 // Original approximation inspired by the TC Electronic Combo Deluxe 65.
-struct ComboDeluxe65 : os::Effect<ComboDeluxe65> {
+struct ComboDeluxe65 : os::Effect<ComboDeluxe> {
+//struct PitchPedal : os::Effect<PitchPedal> {	
     //static constexpr int VERSION = 2;
     //static constexpr auto NAME = "Combo Deluxe 65";
-	static constexpr os::Info info =
-        os::Info{"Combo Deluxe 65", os::Kind::Drive}.id("lib.combodeluxe").author("Open Stomp");
+	static constexpr os::Info info = os::Info{"Combo Deluxe 65", os::Kind::Drive}.id("lib.combodeluxe").author("Open Stomp");
 	static constexpr const char *CHANS[2] = {"Green", "Red"};
 
 	os::Knob time{"Time", 0.0f, 1.0f, 0.5f};
@@ -56,8 +56,8 @@ struct ComboDeluxe65 : os::Effect<ComboDeluxe65> {
         const float md = limit(static_cast<float>(middle), 0.0f, 1.0f);
         const float hi = limit(static_cast<float>(treble), 0.0f, 1.0f);
         const float rev = limit(static_cast<float>(reverb), 0.0f, 1.0f);
-        //const bool red = static_cast<float>(channel) >= 0.5f;
-		const bool red = channel.index();
+        const bool red = static_cast<float>(channel.index()) >= 0.5f;
+		//const bool red = channel.index();
 
         input_hp += coeff(70.0f) * (x - input_hp);
         float s = x - input_hp;
@@ -110,4 +110,4 @@ struct ComboDeluxe65 : os::Effect<ComboDeluxe65> {
     }
     void run(float* out, const float* in, int n) { block(out, in, n); }
 };
-OS_EFFECT(ComboDeluxe65);
+OS_EFFECT(ComboDeluxe);
