@@ -4,7 +4,7 @@
 //#include <cmath>
 
 // Original approximation inspired by the TC Electronic Combo Deluxe 65.
-struct ComboDeluxe65 : os::Effect<ComboDeluxe> {
+struct ComboDeluxe : os::Effect<ComboDeluxe> {
 //struct PitchPedal : os::Effect<PitchPedal> {	
     //static constexpr int VERSION = 2;
     //static constexpr auto NAME = "Combo Deluxe 65";
