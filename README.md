@@ -14,7 +14,7 @@ A new effect needs only a merged pull request here: no firmware or Manager relea
 ```
 effects/<id>/effect.h     the effect (one OS_EFFECT)
 effects/<id>/README.md    its name as the title, a one-paragraph description (the Manager shows it), its knobs
-FIRMWARE_REF              the open-stomp-firmware tag the effects are built with (its SDK and tools/osfx.py)
+FIRMWARE_REF              the open-stomp-firmware tag or commit the effects are built with (its SDK and tools/osfx.py)
 tools/build_index.py      builds and checks every effect, writes dist/<id>-<version>.osfx and dist/index.json
 tools/test_signal.py      the guitar-like test recording the checks play through each effect
 ```
@@ -34,6 +34,7 @@ tools/test_signal.py      the guitar-like test recording the checks play through
 | [Chainsaw](effects/lib.chainsaw/README.md) | OD/FX | Boss HM-2 Heavy Metal, Color Mix full up |
 | [Cocked Wah](effects/lib.cocked-wah/README.md) | OD/FX | Dunlop Cry Baby |
 | [Dist Plus](effects/lib.dist-plus/README.md) | OD/FX | MXR Distortion+ |
+| [Drop Tune](effects/lib.drop-tune/README.md) | OD/FX | DigiTech Drop |
 | [Duality](effects/lib.duality/README.md) (bass) | OD/FX | Darkglass Duality Fuzz |
 | [EB Comp](effects/lib.eb-comp/README.md) (bass) | OD/FX | EBS MultiComp |
 | [EB Drive](effects/lib.eb-drive/README.md) (bass) | OD/FX | EBS MultiDrive |
@@ -56,6 +57,7 @@ tools/test_signal.py      the guitar-like test recording the checks play through
 | [Octave Dlx](effects/lib.octave-dlx/README.md) (bass) | OD/FX | MXR M288 Bass Octave Deluxe |
 | [Octavio](effects/lib.octavio/README.md) | OD/FX | Roger Mayer Octavia |
 | [ODB3](effects/lib.odb3/README.md) (bass) | OD/FX | Boss ODB-3 Bass OverDrive |
+| [Pitch Pedal](effects/lib.pitch-pedal/README.md) | OD/FX | DigiTech Whammy (expression pedal or footswitch) |
 | [Range Boost](effects/lib.range-boost/README.md) | OD/FX | Dallas Rangemaster |
 | [Ratt2](effects/lib.ratt2/README.md) | OD/FX | Pro Co RAT 2 |
 | [SA Bass](effects/lib.sa-bass/README.md) (bass) | OD/FX | Tech 21 SansAmp Bass Driver DI |
