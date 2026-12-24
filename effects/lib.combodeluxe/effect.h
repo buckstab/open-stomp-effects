@@ -11,12 +11,13 @@ struct ComboDeluxe65 : os::Effect<ComboDeluxe65> {
         os::Info{"Combo Deluxe 65", os::Kind::Drive}.id("lib.combodeluxe").author("Open Stomp");
 	static constexpr const char *CHANS[2] = {"Green", "Red"};
 
-    os::Knob reverb{"Reverb", 0.20f};
-    os::Knob gain{"Gain", 0.30f};
-    os::Knob level{"Level", 0.30f};
-    os::Knob bass{"Bass", 0.50f};
-    os::Knob middle{"Middle", 0.50f};
-    os::Knob treble{"Treble", 0.50f};
+	os::Knob time{"Time", 0.0f, 1.0f, 0.5f};
+    os::Knob reverb{"Reverb", 0.0f, 1.0f, 0.20f};
+    os::Knob gain{"Gain", 0.0f, 1.0f, 0.30f};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.30f};
+    os::Knob bass{"Bass", 0.0f, 1.0, 0.50f};
+    os::Knob middle{"Middle", 0.0f, 1.0f, 0.50f};
+    os::Knob treble{"Treble", 0.0f, 1.0, 0.50f};
     //os::Knob channel{"Channel", 0.0f};
 	os::Knob channel{"Channel", CHANS, 2, 0};
 
