@@ -29,8 +29,8 @@ inline float clamp01(float x) {
 
 // 2^(n/12) for n = 0..12.
 inline float semitoneRatio(int n) {
-    static constexpr float t[13] = {
-        1.000000000f, 1.059463094f, 1.122462048f, 1.189207115f, 1.259921050f,
+    static constexpr float t[12] = {
+		1.059463094f, 1.122462048f, 1.189207115f, 1.259921050f,
         1.334839854f, 1.414213562f, 1.498307077f, 1.587401052f, 1.681792831f,
         1.781797436f, 1.887748625f, 2.000000000f };
     return t[n];
@@ -119,11 +119,11 @@ struct SemiShiftPedal : os::Effect<SemiShiftPedal> {
     static constexpr os::Info info =
         os::Info{"SemiShift", os::Kind::Drive}.id("lib.semishift").author("Open Stomp");
 	static constexpr const char *MODES[2] = {"Down", "Up"};
-	static constexpr const char *SEMITONES[] = {"0", "1", "2", "3", "4", "5", "6", 
+	static constexpr const char *SEMITONES[12] = {"1", "2", "3", "4", "5", "6", 
 												"7", "8", "9", "10", "11", "12"};
     // Choice knobs; defaults are Up, 1 semitone.
     os::Knob mode{"Mode", MODES, 2, 1};
-	os::Knob semitone{"Semitone", SEMITONES, 13, 1};
+	os::Knob semitone{"Semitone", SEMITONES, 12, 0};
 
     semishift::Ring ring;
     semishift::Splicer splicer;

@@ -24,7 +24,7 @@
 struct JbNano : os::Effect<JbNano> {
     static constexpr os::Info info = os::Info{"JB Nano", os::Kind::Drive}.id("lib.jbnano").author("Open Stomp");
 	static constexpr const char *ONOFF[2] = {"Off", "On"};
-    os::Knob gain{"Gain", 0.0f, 1.0f, 0.5f};
+    os::Knob gain{"Gain", 0.0f, 1.0f, 0.3f};
     os::Knob attack{"Attack", 0.0f, 1.0f, 0.5f};
     os::Knob treble_boost{"Treble Boost", ONOFF, 2, 0};    /* below the middle: off; above: on (the footswitch) */
 

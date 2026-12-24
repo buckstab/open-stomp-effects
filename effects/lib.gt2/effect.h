@@ -42,7 +42,7 @@ struct SansAmpGT2 : os::Effect<SansAmpGT2> {
     os::Knob low{"Low", 0.0f, 1.0f, 0.5f};
     os::Knob high{"High", 0.0f, 1.0f, 0.5f};
     os::Knob amp{"Amp", AMPS, 3, 1};
-    os::Knob mod{"Mod", MODS, 3, 0};
+    os::Knob mod{"Mode", MODS, 3, 0};
     os::Knob mic{"Mic", MICS, 3, 1};
 
     static constexpr float DRIVE_DB = 24.0f;

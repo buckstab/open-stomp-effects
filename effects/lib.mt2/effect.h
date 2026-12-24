@@ -25,7 +25,7 @@
 struct Mt2 : os::Effect<Mt2> {
     static constexpr os::Info info = os::Info{"MT2", os::Kind::Drive}.id("lib.mt2").author("Open Stomp");
     os::Knob level{"Level", 0.0f, 1.0f, 0.3f};
-    os::Knob dist{"Dist", 0.0f, 1.0f, 0.6f};
+    os::Knob dist{"Dist", 0.0f, 1.0f, 0.3f};
     os::Knob low{"Low", -15.0f, 15.0f, 0.0f, os::Unit::dB};
     os::Knob high{"High", -15.0f, 15.0f, 0.0f, os::Unit::dB};
     os::Knob mid{"Mid", -15.0f, 15.0f, 0.0f, os::Unit::dB};

@@ -78,9 +78,9 @@ struct Ds1 : os::Effect<Ds1> {
         os::Info{"DS-1", os::Kind::Drive}.id("lib.ds1").author("Open Stomp");
 
     os::Knob dist{"Distortion", 0.0f, 1.0f, 0.3f, os::Unit::Percent};
-    os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
     os::Knob level{"Level", 0.0f, 1.0f, 0.3f, os::Unit::Percent};
-
+	os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f, os::Unit::Percent};
+    
     // Transistor boost stage.
     static constexpr float kBoostFc   = 600.0f;    // treble boost starts here
     static constexpr float kBoostGain = 3.0f;      // highs get x4 in total (about +12 dB)

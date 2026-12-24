@@ -65,7 +65,7 @@ struct JhsPrestige : os::Effect<JhsPrestige> {
         os::Info{"Prestige", os::Kind::Drive}.id("lib.prestige").author("Open Stomp");
 
     // The hardware has a single VOLUME control.
-    os::Knob volume{"Volume", 0.0f, 1.0f, 0.25f, os::Unit::Percent};
+    os::Knob volume{"Volume", 0.0f, 1.0f, 0.3f, os::Unit::Percent};
 
     prestige::OnePole dcBlock, presenceLp;
     float targetGain = 1.0f;

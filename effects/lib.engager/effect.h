@@ -21,7 +21,7 @@
 
 struct Engager : os::Effect<Engager> {
     static constexpr os::Info info = os::Info{"Engager", os::Kind::Drive}.id("lib.engager").author("Open Stomp");
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f};
     os::Knob bass{"Bass", 0.0f, 1.0f, 0.5f};
     os::Knob middle{"Middle", 0.0f, 1.0f, 0.5f};
     os::Knob treble{"Treble", 0.0f, 1.0f, 0.5f};

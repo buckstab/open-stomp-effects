@@ -27,8 +27,8 @@ struct CompPlus : os::Effect<CompPlus> {
     static constexpr os::Info info = os::Info{"Comp+", os::Kind::Drive}.id("lib.compplus").author("Open Stomp");
 	static constexpr const char *PICKUPS[2] = {"Single", "Humbucker"};
 	
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f};
     os::Knob sustain{"Sustain", 0.0f, 1.0f, 0.4f};
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
     os::Knob blend{"Blend", 0.0f, 1.0f, 0.5f};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.3f};
     os::Knob pickup{"Pickup", PICKUPS, 2, 0};				     /* below the middle: Single Coil; above: Humbucker */

@@ -24,8 +24,8 @@
 struct SaPre : os::Effect<SaPre> {
     static constexpr os::Info info = os::Info{"SA Pre", os::Kind::Drive}.id("lib.sa-pre").author("Open Stomp");
     static constexpr const char *AMPS[3] = {"Tweed", "British", "California"};
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
-    os::Knob drive{"Drive", 0.0f, 1.0f, 0.5f};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f};
+    os::Knob drive{"Drive", 0.0f, 1.0f, 0.3f};
     os::Knob bass{"Bass", -12.0f, 12.0f, 0.0f, os::Unit::dB};
     os::Knob treble{"Treble", -12.0f, 12.0f, 0.0f, os::Unit::dB};
     os::Knob presence{"Presence", -10.0f, 10.0f, 0.0f, os::Unit::dB};

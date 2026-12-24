@@ -39,8 +39,8 @@
 struct Notadumble : os::Effect<Notadumble> {
     static constexpr os::Info info = os::Info{"Notadumble", os::Kind::Drive}.id("lib.notadumble").author("Open Stomp");
     static constexpr const char *CHANNELS[4] = {"Drive", "Clean", "Drive>Clean", "Clean>Drive"};
-    os::Knob channels{"Channels", CHANNELS, 4, 0};
-    os::Knob volume{"Volume", 0.0f, 1.0f, 0.4f};
+    os::Knob channels{"Channels", CHANNELS, 4, 1};
+    os::Knob volume{"Volume", 0.0f, 1.0f, 0.3f};
     os::Knob drive_knob{"Drive", 0.0f, 1.0f, 0.3f};
     os::Knob eq{"EQ", 0.0f, 1.0f, 0.5f};
     os::Knob presence{"Presence", 0.0f, 1.0f, 0.5f};

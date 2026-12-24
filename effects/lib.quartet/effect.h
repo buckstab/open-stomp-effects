@@ -34,10 +34,10 @@
 struct Quartet : os::Effect<Quartet> {
     static constexpr os::Info info = os::Info{"Quartet", os::Kind::Drive}.id("lib.quartet").author("Open Stomp");
     static constexpr const char *MODES[4] = {"Boost", "Overdrive", "Distortion", "Fuzz"};
-    os::Knob mode{"Mode", MODES, 4, 1};
-    os::Knob gain{"Gain", 0.0f, 1.0f, 0.5f};
+    os::Knob mode{"Mode", MODES, 4, 0};
+    os::Knob level{"Level", 0.0f, 1.0f, 0.3f};
+    os::Knob gain{"Gain", 0.0f, 1.0f, 0.3f};
     os::Knob tone{"Tone", 0.0f, 1.0f, 0.5f};
-    os::Knob level{"Level", 0.0f, 1.0f, 0.5f};
     os::Knob bass{"Bass", 0.0f, 1.0f, 0.5f};
     os::Knob character{"Character", 0.0f, 1.0f, 0.5f};
     os::Knob mix{"Mix", 0.0f, 1.0f, 1.0f, os::Unit::Percent};
