@@ -117,7 +117,7 @@ struct Splicer {
 
 struct SemiShiftPedal : os::Effect<SemiShiftPedal> {
     static constexpr os::Info info =
-        os::Info{"SemiShift", os::Kind::Drive}.id("lib.semishift").author("Open Stomp");
+        os::Info{"SemiShift", os::Kind::Mod}.id("lib.semishift").author("Open Stomp");
 	static constexpr const char *MODES[2] = {"Down", "Up"};
 	static constexpr const char *SEMITONES[12] = {"1", "2", "3", "4", "5", "6", 
 												"7", "8", "9", "10", "11", "12"};

@@ -24,7 +24,7 @@
 #include "os/osfx.h"
 
 struct PitchFork : os::Effect<PitchFork> {
-    static constexpr os::Info info = os::Info{"Pitch Fork", os::Kind::Drive}.id("lib.pitch-fork").author("Open Stomp");
+    static constexpr os::Info info = os::Info{"Pitch Fork", os::Kind::Mod}.id("lib.pitch-fork").author("Open Stomp");
     static constexpr const char *SHIFTS[11] = {"D", "m2", "M2", "M3", "P4", "P5", "M6", "m7", "1 Oct", "2 Oct", "3 Oct"};
     static constexpr const char *MODES[3] = {"Up", "Down", "Dual"};
     os::Knob shift_knob{"Shift", SHIFTS, 11, 8};
