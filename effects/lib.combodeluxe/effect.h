@@ -1,12 +1,12 @@
 #pragma once
 #include <os/osfx.h>
-//#include <algorithm>
-//#include <cmath>
+#include <algorithm>
+#include <cmath>
 
 // Original approximation inspired by the TC Electronic Combo Deluxe 65.
 struct ComboDeluxe : os::Effect<ComboDeluxe> {
 //struct PitchPedal : os::Effect<PitchPedal> {	
-    //static constexpr int VERSION = 2;
+    // Versioned effect using the SDK info descriptor.
     //static constexpr auto NAME = "Combo Deluxe 65";
 	static constexpr os::Info info = os::Info{"Combo Deluxe 65", os::Kind::Drive}.id("lib.combodeluxe").author("Open Stomp");
 	static constexpr const char *CHANS[2] = {"Green", "Red"};
@@ -15,9 +15,9 @@ struct ComboDeluxe : os::Effect<ComboDeluxe> {
     os::Knob reverb{"Reverb", 0.0f, 1.0f, 0.20f};
     os::Knob gain{"Gain", 0.0f, 1.0f, 0.30f};
     os::Knob level{"Level", 0.0f, 1.0f, 0.30f};
-    os::Knob bass{"Bass", 0.0f, 1.0, 0.50f};
+    os::Knob bass{"Bass", 0.0f, 1.0f, 0.50f};
     os::Knob middle{"Middle", 0.0f, 1.0f, 0.50f};
-    os::Knob treble{"Treble", 0.0f, 1.0, 0.50f};
+    os::Knob treble{"Treble", 0.0f, 1.0f, 0.50f};
     //os::Knob channel{"Channel", 0.0f};
 	os::Knob channel{"Channel", CHANS, 2, 0};
 
@@ -105,9 +105,6 @@ struct ComboDeluxe : os::Effect<ComboDeluxe> {
         level_smooth += 0.002f * (vol - level_smooth);
         return limit(s * (0.08f + 2.2f * level_smooth * level_smooth), -1.0f, 1.0f);
     }
-    void block(float* out, const float* in, int n) {
-        for (int i = 0; i < n; ++i) out[i] = process(in[i]);
-    }
-    void run(float* out, const float* in, int n) { block(out, in, n); }
+    float sample(float x) { return process(x); }
 };
 OS_EFFECT(ComboDeluxe);
